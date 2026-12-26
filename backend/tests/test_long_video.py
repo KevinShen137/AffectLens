@@ -126,9 +126,20 @@ def test_evidence_frames_match_sequential_decode(tmp_path):
         out.write(np.full((64, 64, 3), 2*i, dtype=np.uint8))
     out.release()
     cap = cv2.VideoCapture(path)
+    expected: list[float] = []
     try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            expected.append(float(frame.mean()))
+        assert len(expected) == 100
+        # Sanity-check MJPG codec stayed monotonic within ±2.5 gray levels across platforms
+        for i in (0, 4, 8, 20, 84, 99):
+            assert abs(expected[i] - 2 * i) < 2.5
+        cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
         read = _crop_reader(cap, 25)
         for i in (0, 4, 4, 8, 20, 84, 86, 99, 15, 1):
-            assert abs(float(read(i / 25).mean()) - 2*i) < 1.1
+            assert abs(float(read(i / 25).mean()) - expected[i]) < 0.01
     finally:
         cap.release()
