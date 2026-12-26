@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+  AffectLens design tokens
+  ------------------------
+  Rule 1  Luminance = operation and "now". Selected controls, primary actions and
+          the playhead are cold white. They never carry a hue.
+  Rule 2  Hue = a measured value. crit/warn/ok/info/alt only ever encode data or
+          the state of a job.
+  Rule 3  `bill` (hazard yellow) means exactly one thing: a cloud GPU is costing money.
+  Rule 4  Surfaces are one instrument. Panels meet at 1px seams; no shadows except
+          on things that truly float (modals, free windows).
+*/
+@theme {
+  --font-sans: "B612", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+
+  --color-well: #101315;
+  --color-ground: #14181b;
+  --color-panel: #1b2024;
+  --color-raised: #262c31;
+  --color-line: #2f373d;
+  --color-line-2: #485259;
+
+  --color-ink: #e9edee;
+  --color-ink-2: #c4cccf;
+  --color-dim: #9ba7ad;
+  --color-mute: #849097;
+
+  --color-act: #dfe8eb;
+  --color-act-ink: #14181b;
+
+  --color-crit: #ee7a6e;
+  --color-warn: #dd9f55;
+  --color-ok: #66ba91;
+  --color-info: #74aee0;
+  --color-alt: #ab97d6;
+  --color-sad: #7f8fd9;
+  --color-contempt: #d583ab;
+  --color-bill: #f3c623;
+
+  --radius-ctl: 3px;
+}
+
+:root {
+  color-scheme: dark;
+  --chrome-h: 88px;
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; background: var(--color-ground); }
+  body {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    min-height: 100vh;
+    font-synthesis-weight: none;
+  }
+  button:not(:disabled), select, summary, [type='checkbox'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-act); outline-offset: 1px; }
+  ::selection { background: var(--color-act); color: var(--color-act-ink); }
+  [type='checkbox'] { accent-color: var(--color-act); width: 14px; height: 14px; flex-shrink: 0; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-2) transparent; }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums; }
+
+  .panel { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-ctl); }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+    min-height: 38px; padding: 5px 12px; border-bottom: 1px solid var(--color-line); flex-shrink: 0;
+  }
+  /* A free window already names itself in its titlebar. */
+  .in-window .panel-title { display: none; }
+  .panel-title { font-size: 13px; font-weight: 700; color: var(--color-ink); white-space: nowrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;
+    min-height: 32px; padding: 4px 12px; border: 1px solid var(--color-line-2); border-radius: var(--radius-ctl);
+    background: var(--color-raised); color: var(--color-ink-2); font-size: 12px; line-height: 16px;
+    transition: background-color .12s, border-color .12s, color .12s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--color-mute); color: var(--color-ink); }
+  .btn:disabled { opacity: .45; }
+  .btn-sm { min-height: 26px; padding: 3px 8px; font-size: 11px; gap: 4px; }
+  .btn[aria-pressed='true'], .btn-primary { background: var(--color-act); border-color: var(--color-act); color: var(--color-act-ink); }
+  .btn-primary { font-weight: 700; }
+  .btn[aria-pressed='true']:hover:not(:disabled), .btn-primary:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--color-act-ink); }
+  .btn-danger { background: transparent; border-color: color-mix(in srgb, var(--color-crit) 55%, transparent); color: var(--color-crit); }
+  .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-crit) 14%, transparent); border-color: var(--color-crit); color: var(--color-crit); }
+  .btn-quiet { background: transparent; border-color: transparent; color: var(--color-dim); }
+  .btn-quiet:hover:not(:disabled) { background: var(--color-raised); border-color: transparent; }
+  .btn-icon { padding: 0; width: 28px; min-height: 28px; }
+
+  /* On/off view options: lit text and rule when on, no fill, so they stay below real actions. */
+  .toggle {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 7px; flex-shrink: 0;
+    border: 1px solid transparent; border-radius: var(--radius-ctl); font-size: 11px; line-height: 16px;
+    color: var(--color-mute); white-space: nowrap; transition: color .12s, border-color .12s;
+  }
+  .toggle:hover { color: var(--color-ink); }
+  .toggle[aria-pressed='true'] { color: var(--color-ink); border-color: var(--color-line-2); background: var(--color-raised); }
+
+  .seg { display: inline-flex; flex-shrink: 0; border: 1px solid var(--color-line-2); border-radius: var(--radius-ctl); background: var(--color-well); overflow: hidden; }
+  .seg > button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 26px; padding: 3px 9px;
+    font-size: 11px; line-height: 16px; color: var(--color-dim); white-space: nowrap; transition: color .12s, background-color .12s;
+  }
+  .seg > button + button { border-left: 1px solid var(--color-line); }
+  .seg > button:hover { color: var(--color-ink); }
+  .seg > button:focus-visible { outline-offset: -2px; }
+  .seg > button[aria-pressed='true'] { background: var(--color-act); color: var(--color-act-ink); }
+
+  .field {
+    min-height: 32px; padding: 5px 10px; border: 1px solid var(--color-line-2); border-radius: var(--radius-ctl);
+    background: var(--color-well); color: var(--color-ink); font-size: 12px; line-height: 18px; outline: none; text-overflow: ellipsis;
+  }
+  .field::placeholder { color: var(--color-mute); opacity: 1; }
+  .field:focus { border-color: var(--color-act); }
+  .field-label { display: block; margin-bottom: 5px; font-size: 12px; line-height: 16px; color: var(--color-dim); }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 0 5px; border: 1px solid var(--color-line-2);
+    border-radius: 2px; font-size: 11px; line-height: 16px; color: var(--color-ink-2);
+  }
+
+  /* Viewfinder corners. Shared with the face boxes drawn on the video canvas. */
+  .reticle {
+    --c: var(--color-line-2); --s: 22px; --t: 2px;
+    background:
+      linear-gradient(var(--c) 0 0) 0 0 / var(--s) var(--t), linear-gradient(var(--c) 0 0) 0 0 / var(--t) var(--s),
+      linear-gradient(var(--c) 0 0) 100% 0 / var(--s) var(--t), linear-gradient(var(--c) 0 0) 100% 0 / var(--t) var(--s),
+      linear-gradient(var(--c) 0 0) 0 100% / var(--s) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--s),
+      linear-gradient(var(--c) 0 0) 100% 100% / var(--s) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--s);
+    background-repeat: no-repeat; background-color: var(--color-panel);
+    transition: background-size .16s ease-out;
+  }
+  .reticle:hover, .reticle:focus-visible, .reticle[data-on='true'] { --c: var(--color-act); --s: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .animate-pulse { animation: none; }
+}
