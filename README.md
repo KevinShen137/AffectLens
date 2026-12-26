@@ -157,7 +157,7 @@ flowchart LR
 
 - **操作系统**：macOS (Apple Silicon 原生优化，实测 M3 Pro 18 GB 流畅运行) / Linux / Windows (WSL2 推荐)
 - **Python**：`3.12`（项目已锁定 `>=3.12,<3.13`）
-- **Node.js**：`20+`
+- **Node.js**：`22+`
 - **系统依赖**：`ffmpeg`（视频流式切帧、音轨提取与 HTML 离线打包必需）
 
 ### 方式一：macOS Apple Silicon 一键安装与启动（推荐）
