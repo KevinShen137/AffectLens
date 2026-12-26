@@ -8,6 +8,8 @@ import time
 from collections import Counter
 
 import pytest
+
+pytest.importorskip("audit_validation")
 from audit_validation import detached_review as transport, review
 from audit_validation.verified_review import LABEL
 

@@ -8,7 +8,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")
 from fastapi.testclient import TestClient
 
 from backend.core.colab_runner import COLAB_HUNTER, COLAB_POOL, ColabA100Hunter
